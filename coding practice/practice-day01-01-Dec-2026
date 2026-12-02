@@ -1,0 +1,18 @@
+- name: install nginx on PathNex server
+  hosts: all
+  become: yes 
+
+  - tasks
+      name: install nginx
+      yum: 
+         name: nginx
+         state: present 
+
+Docker 
+# Docker Installationn & First container
+docker --version
+docker run ubuntu echo "hello pathnex"
+
+# DockerFile
+FROM: ubuntu:222.04
+CMD ["echo", "Hello Pathnex']
