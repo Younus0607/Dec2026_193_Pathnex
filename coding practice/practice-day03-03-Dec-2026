@@ -1,0 +1,92 @@
+Day 03 - Ansible, Terraform & Kubernetes Basics
+
+Ansible -Install Apache and start service
+
+- name: install and start Apache
+  hosts: all
+  become: yes 
+  tasks: 
+    - name: install apache
+      yum: 
+         name: httpd
+         state: present
+    
+     - name: start apache
+       service: 
+         name: httpd
+         state: started
+         enabled: yes
+
+ Terraform -EC2 Instance (T3.medium)
+
+provider "aws" {
+regions = "us-east-1"
+}
+
+resource "aws_instance" "pathnexEC2" { 
+ami       = "ami-oabcd1234abcd1234"
+instance_type = "t3.medium"
+
+tags = {
+name = "pathnex-T3"
+ }
+}
+
+Kubernetes - create a ReplicaSet with 3 Replicas
+
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata: 
+   name: pathnex-replicaset
+specs
+  replicas: 3
+  selector:
+    matchlabels:
+      app: pathnex-app
+  template: 
+    metadata: 
+      labels: 
+        app: pathnex-app
+     specs:
+       containers:
+         - name: app
+           image: nginx
+           ports: 
+             - containersport: 80 
+
+shell script -user info
+
+#!/bin/bash
+
+echo "(current users: $(whoami)"
+echo "(currents group users: $(groups)"
+
+
+ Docker 
+
+# Docker file for nginx web server 
+
+FROM ubuntu:22.04
+COPY index.html /usr/share/nginx/html/index.html
+
+#HTML 
+<h1> echo Pathnex<h1>
+
+# Bash
+
+# Real Path
+
+/usr/share/nginx/html
+
+# Bash
+
+docker build -t pathnex-nginx .
+docker run -d -p 80:80 pathnex-nginx
+
+
+
+
+
+
+
+

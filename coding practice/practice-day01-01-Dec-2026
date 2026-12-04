@@ -15,4 +15,8 @@ docker run ubuntu echo "hello pathnex"
 
 # DockerFile
 FROM: ubuntu:222.04
-CMD ["echo", "Hello Pathnex']
+CMD ["echo", "Hello Pathnex'
+
+# Docker file 
+FROM: ubuntu:22.04
+CMD ["echo", "hello Pathnex"]
