@@ -1,0 +1,119 @@
+Day 04 - Basic CI/CD concepts with Jenkings and Gitlabs
+
+ Jenkins - basic CI pipeline 
+
+pipeline {
+   agent  any 
+   stages { 
+       stage('Build') {
+         steps {
+            echo 'Building project'
+         }
+        }
+  
+        stage('Test') {
+          steps {
+              echo 'Running Tests'
+           }
+     
+          }
+
+         stage('Deploy') {
+           steps {
+              echo 'Deploying Application'
+              }
+         }
+    
+       }
+
+     }
+
+
+Gitlab CI/CD - Basic Pipeline 
+
+stages; 
+ - build
+ - test
+ - deploy
+
+ build; 
+   stage: build
+     script: 
+       - echo "Building Project"
+
+ test: 
+   stage: test
+     script: 
+        - echo "Running Test"
+
+ Deploy: 
+   stage: Deploy
+     script: 
+        - echo "Deploying Application"
+
+
+Ansible - Install and configure nginx 
+
+
+- name: install and configure nginx 
+  hosts: all
+  become: yes 
+
+  tasks; 
+    - name; install nginx
+      yum: 
+         name: nginx
+         state: present 
+
+    - name: configure nginx
+      template: 
+        src: nginx.conf.j2
+        dest: usr/nginx/nginx.conf
+    
+    - name; start nginx service
+      service: 
+        name: nginx
+        state: started
+        enabled: yes 
+
+
+Terraform - EC2 with security group 
+
+resource "aws_security_group" "example" { 
+name        = "example_security_group"
+descripton  = "Allow SSH and HTTp"
+ingress {
+  from_port   = 22
+  to_port     = 22
+  protocol    = "tcp"
+  cidr_block  = ["0.0.0.0/0"]
+  }
+
+  ingress {
+   from_port   = 80
+   to_port     = 80
+   protocol    = "tcp"
+   cidr_block  = ["0.0.0.0/0]
+    }
+
+   egress {
+     from_port   = 0
+     to_port     = 0
+     protocol    = "-1"
+     cidr_block  = ["0.0.0.0/0"]
+    }
+  }
+
+Docker 
+
+# Apache Container 
+
+FROM ubuntu:22.04
+RUN apt update && apt install apache2 -y 
+RUN echo "Hello Pathnex" > /var/www/html/index.html
+CMD ["apachet1", "-D", "FOREGROUND"]
+
+# Bash Real Path
+ 
+/var/www/html
+     
