@@ -1,0 +1,132 @@
+Day 15 Automations with terraform Ansible and CI/CD pipeline 
+
+* Ansible - Deploy with a web application to multiple Hosts 
+
+- name: Deploy with application to multiple hosts 
+  hosts: all
+  become: yes 
+  tasks: 
+    
+    - name: copy web app files 
+      copy: 
+       src: /path/to/web/apps/
+       dest: /var/www/html/
+    - name: start web app service 
+      service: 
+        name: apache2
+        state: started 
+        enabled: yes 
+
+
+* Terraform - Create Ec2 with ALB (Application laod balancer)
+resource "aws_lb" "pathnex_LB" { 
+  name              = "pathnex-lb"
+  internal          =  false
+  laod_balancer_type= "application" 
+  security_groups   = [aws_security_group.allow_ssh_http.id)
+  subnets           = [aws_subnet.public.id]
+ } 
+
+
+ resource "aws_instance" "pathnex_ec2"  { 
+  ami                 = "ami-oabcd1234abcd1234"
+  instance_type       = "t2.micro" 
+  security_group      = [aws_security_group.allow_ssh_http.name]
+  
+    tags   = { 
+      Name    = "pathnex-Ec2" 
+   } 
+  } 
+
+
+* Kubernetes - Helm chart for redis with persistence 
+ 
+helm install pathnex-redit bitnami/redis --set peristence.enabled==trye ---set permission.size 
+
+
+* Jenkis file with - Multiple environemnts deployments 
+
+
+pipeline { 
+  agents any 
+    environments { 
+      IMAGE_NAME   = 'pathnex-web-app'
+      DeplOY_ENV   = 'production'
+    } 
+     stage { 
+       stage('Build') { 
+         steps { 
+            echo 'building Docker image...'
+            docker.build("${env.IMAGE_NAME}")
+          } 
+      } 
+      stage('test') { 
+         steps { 
+            echo 'Running test...'
+          }
+       } 
+      
+      stage('Deploy to kubernetes') { 
+        steps { 
+          script { 
+            if (env.Deploy_ENV  == 'prodcution') { 
+               sh 'kubectl apply -f kubernetes/prod-deployment.yaml'
+         } else { 
+          sh 'kubectl apply -f kubernetes/prod-deployment.yaml'
+          } else { 
+            sh 'kubectl apply -f kubernetes/dev-deployment.yaml'
+          } 
+       
+        } 
+
+      } 
+    }
+  } 
+ }
+
+             
+      
+* Gitlab CI/CD -Environments-specific deployments 
+
+stages: 
+  - Build
+  - Push
+  - Deploy
+
+build: 
+  stage: build 
+  script: 
+    - docker build -t pathnex-web-app .
+
+Push:
+  stage: push
+  script: 
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSEWORD"
+    - docker push pathnex-web-app
+
+Deploy
+  stage: deploy
+  script: 
+    - | 
+      if [ "$CI_COMMIT_REF_NAME" == "Main" ]; then 
+        kubcetl apply -f kubernetes/prod-deployment.yaml
+      else 
+        kubectl apply -f kubernetes/dev-deployment.yaml
+      fi
+
+* Docker 
+
+# Multi RUN commands 
+
+FROM ubuntu
+RUN apt update && \
+    apt install curl -y && \
+    apt install vim -y 
+ CMD["echo", "hello pathnex']     
+
+
+
+
+
+
+
