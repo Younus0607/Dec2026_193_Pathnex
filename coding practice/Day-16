@@ -1,0 +1,165 @@
+Day 16 - Advance cloudformation and Multi-Region Deployment
+
+* Ansible - Create and Start EC2 intances
+
+- name: create a EC2 instance
+  hosts: all
+  become: yes 
+  tasks: 
+    - name: Launch EC2 instance in us-east-1
+      ec2_instance: 
+        name: pathnex-ec2-us-east-1
+        key_name: pathnex-key
+        region: us-east-1
+        instance_type: t2.micro
+        image: ami-0absce1234
+        wait; yes
+  
+     - name: lauch EC2 instance in us-west-1
+       ec2_instance: 
+         name: pathnex-ec2-us-west-1
+         key_name: pathnex-key
+         region: us-west-1
+         instance_type: t2.micro
+         image: ami-amiasdfgfr234
+         wait: yes 
+
+* Terraform-Multi-region VPC with EC2 
+ 
+resoource "aws_vpc" "us_east-1" { 
+  cidr_block     = "10.0.0.0/16"
+  region         = "us-east-1"
+ } 
+
+resource "aws_VPC" "us-west-1" { 
+  cidr_block     = "10.0.0.0/16"
+  region         = "us-west-1"
+ } 
+
+
+resource "aws_instance" "pathnex-ec2-us-east" { 
+  ami                  = "ami-023456sdf234"
+  instance_type        = "t2.micro"
+   region              = "us-east-1"
+ }
+
+resource "aws_instance" "pathnex-ec2-us-west-1" { 
+  ami                  = "ami-asgr234rfwsd"
+  instance_type        = "t2.micro"
+  region               = "us-west-1"
+ } 
+
+Kuberenets Multip cluster Deployment with fedration 
+
+apiversion: apps/v1
+kind: deployment
+metadata: 
+  name: pathnex-deployment
+  labels: 
+    app: pathnex-app
+spec: 
+  replicas: 2 
+   selector: 
+     matchlabels: 
+       app: pathnex-app
+   template; 
+     metadata:
+        labels: 
+          app: pathnex-app
+     spec: 
+       containers: 
+         - name: nginx
+           image: nginx
+           ports: 
+             - contgainerPort: 80 
+
+------------
+
+
+
+apiverison: v1
+kind: service
+metadata: 
+  name: pathnex-service
+spec: 
+  selector: 
+    app: pathnex-app
+  port: 80 
+    - protocol: TCP 
+      port: 80
+
+* Jenkisn file -deploy to multi cluster environemnts 
+
+pipeline { 
+  agents any 
+   stages { 
+     stage ('build') { 
+         steps { 
+           eho 'Building.Docker image...'
+           docker.build.('pathnex-web-app')
+       } 
+    } 
+      stage('Test') { 
+        steps { 
+            echo 'Running Test...'
+        } 
+     } 
+       stage('Deplooy to kubernetes') { 
+          steps { 
+           script { 
+             if(env.CLUSTER == 'us-east') { 
+                sh 'kubectl --context=us-east-1 apply -f kubernetes/deployment.yaml
+             } else { 
+                 sh 'kubectl --context=us-west-1 apply -f kubernetes/deployment.yaml
+             }
+           }
+         }
+       }
+     }
+   }
+
+ * Gitlab CI/CD - multi region deployment with kubernetes 
+
+stages 
+  build
+  push
+  deploy
+
+build: 
+  stage: build
+  script: 
+    - docker build -t pathnex-web.app .
+ 
+push: 
+  stage: push
+  script: 
+   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+   - docker push pathnex-web-app
+
+deploy:
+  stage: deploy
+  script: 
+    - | 
+    if [ "$CI_COMMIT_REF_NAME" == "main" ]; then 
+      kubectl --context=us-east apply -f kubernetes/prod-deployment.yanl
+    else 
+       kubectl --context=uswest apply -f kubernetes/dev-deployment.yaml
+    fi
+ 
+
+* Docker 
+
+# Shell script exeuction
+
+#!/bin/bash
+echo "hello Pathnex"
+
+Docker file 
+FROM ubuntu
+WORKDIR /opt/pathenx/scripts
+COPY start.sh /opt/pathenx/scripts/
+RUN chmod +x /opt/pathnex/script/start.sh"]
+CMD [" /opt/pathnex/script/start.sh"]  
+    
+   
+    
