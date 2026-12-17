@@ -1,0 +1,112 @@
+Day 09 Docker integration with jenkins 
+
+* Ansible -setup docker container for nginx
+
+- name; set up docker container for nginx
+  hosts: all
+  become: yes 
+  tasks: 
+  
+    - name: pull nginx image 
+        docker_images:
+          name: nginx
+          source: pull
+
+    - name: run nginx container
+         docker_containers
+           name: nginx-container
+           image: nginx
+           state: started
+           published_port:
+             - "8080:80"
+
+Terraform - EC2 with auto scalling Group
+
+ resource "aws_launch_configuration" "example" { 
+   name        = "example-config"
+   image_id    = "ami-abvcefg-123456"
+   instance_type = "t3.medium"
+  } 
+ 
+ resource "aws_autoscalling_group" "example" { 
+  desired_capacity   = 2
+  max_size           = 3
+  min_size          = 1
+  vpc_zone_identifier = ["subnet-123456"]
+  launch_configuration = "aws_launch_configiuration.example.id
+ } 
+
+
+* Kubernetes - Horizontal Pod Autoscaller (HPA)
+
+apiVersion: apps/v1
+kind: deploayment
+metadata: 
+  name: pathnex-deployment
+ spec: 
+  replicas: 1
+  selector: 
+    matchlabels: 
+     app: pathnex-app
+   template: 
+     metadata: 
+       labels: 
+        app: pathnex-app
+      spec: 
+       containers: 
+         - name: nginx
+           image: nginx
+           ports: 
+             - containerPort: 80 
+
+
+-----------
+
+
+apiVersion: autoscalling/v2
+kind: horizontalpodAutoscaler
+metadata: 
+  name; pathnex-app
+ spec:
+   scaletargetRef:
+     apiVersion: apps/v1
+     kind: deployment
+     name: pathnex-deplooyment
+   minReplicas: 1
+   maxReplicas: 10
+
+* Jenkins - Deploy to kubernetes
+
+Pipeline { 
+  agents any 
+    stages { 
+      stage('Deploy to kubernetes') {
+        steps { 
+            script {
+          sh 'Kubetcl apply -f deployment.yaml'
+             }
+           }
+        }
+     }
+   }   
+
+
+* Gitlab CI/CD deloy to kubernetes
+
+stages: 
+  - deploy
+
+  deploy: 
+   stage: deploy
+    script: 
+      - kubetcl apply -f kubernetes/deployment.yaml 
+
+* Docker 
+
+# Environments variables 
+
+FROM ubuntu:22.04
+ENV INSTITUTE=pathnex
+ENV COURSE=DevOps
+CMD echo "$INSTITUte - $COURSe"
+
