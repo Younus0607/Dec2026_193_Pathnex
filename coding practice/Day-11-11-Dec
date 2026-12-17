@@ -1,0 +1,122 @@
+Day 11 - Kubernetes with Helm, Advances terraform and gitlab CI/CD
+
+* Ansible - install helm on server
+
+- name: install Helm 
+  hosts: all 
+  become: yes 
+  tasks: 
+    - name: Download Helm 
+      get_url:
+        url: https://get.helm.sh/helm-v.3.7.0-linux.tar.gz
+        dest: /tmp/helm.tar.gz
+
+    - name: Extract Helm
+      unarchive:
+        src: /tmp/helm.tar.gz
+        dest: /usr/local/bin/
+        remote_src: yes 
+
+     - name: Set Helm binary permisson
+       file: 
+         path: /usr/local/bin/helm
+         mode: '0755'
+
+* Terraform - Provision EC2 with Elastic IP 
+
+resource "aws_eip" "amazon_eip"{
+  instance = "aws_instance.amazon_ec2.id
+ }
+
+resource "aws_instance" "amazon_ec2" { 
+   ami           = "ami-oabcde1234abcd1234"
+   instance_type = "t3.medium"
+ 
+     tags = {
+      Name = "amazon-ec2"
+   } 
+  } 
+
+* Kubernetes - Helm Chart for Nginx 
+
+helm repo add stable https://charts.helm.sh/stable
+helm install amazon-nginx stable/nginx-ingress 
+
+* Jenkinsfile - Multi-stage Pipeline 
+
+ Pipeline { 
+   agents any 
+     environments { 
+       IMAGE_NAME   'amazon-web-app'
+       }
+      stage { 
+        stage('checkout') {
+          steps { 
+            git 'https://github.comamazon/sample-repo.git'
+         }
+      } 
+
+       stage('Build Docker image') { 
+         steps { 
+            script { 
+               docker.build("${env.IMAGE_NAME}")
+             }
+          } 
+      } 
+
+      stage('push Docker image') {
+        steps { 
+          script { 
+             docker.image("${env.IMAGE_NAME}").push('latestl)
+          } 
+        } 
+      } 
+    } 
+
+    stage('Deply to kubernetes') { 
+      steps { 
+        script { 
+         sh 'kubectl apply -f deployment.yaml'
+         }
+       }
+     }
+   }
+ }
+
+
+* Gitlab CI/CD - Build, Push and deploy with Helm
+
+steges: 
+   - Build
+   - Push
+   - Deploy 
+
+  build: 
+   stage: build 
+    script: 
+     - docker build -t amazon-web-app .
+ 
+  push: 
+    stage: push
+    script: 
+      - docker login -u "$CI_REGIDTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+      - docker push amazon-web-app
+
+  deploy: 
+    stage: deploy
+    script: 
+      - helm repo add stable https://charts.helm.sh/stable
+      - helm install amazon-nginx stable/nginx-ingress 
+
+* Docker 
+# EXPOSE and port Mapping
+
+FROM nginx
+EXPOSE 80
+docker run -d -p 8080:80 nginx
+
+
+
+
+
+
