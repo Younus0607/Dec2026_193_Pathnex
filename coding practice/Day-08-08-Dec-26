@@ -1,0 +1,116 @@
+Day 08 Intodcution to Docker and CI/Cd pipelines
+
+* Ansible - install docker compose
+
+- name; install docker compose
+  hosts: all 
+  become: ye 
+  tasks: 
+    - name: install dependencies
+      yum: 
+         name: "python3-pip"
+         state: present 
+
+     - name: install docker compose
+       pip;
+         name: docker-compose
+
+* Terraform -Ec2 with security group and EBS volume 
+
+resource "aws_security_group" "allow_ssh_http" { 
+  name            = "allow_ssh_http"
+  description     = "allow SSH and HTTP access"
+    ingress { 
+     from_port  = 22
+     to_port    = 22
+     protocol   = "tcp"
+     cidr_block = "[0.0.0.0/0"]
+   } 
+
+  ingress { 
+    from_port     = 22
+    to_port       = 22
+    protocol      = "tcp"
+    cidr_block    = ["0.0.0.0./0"]
+    }
+  } 
+
+
+  resource "aws_instance" "younus-ec2" {
+    ami             = "ami-0abcdefgh12345"
+    instance_type   = "t3.medium"
+    security_group  = [aws_security_group.allow_ssh_http.name]
+ 
+    ebs_block_device { 
+     device_name   =  "/dev/sdh'
+     volume_size   = 30
+    }
+ }
+
+* Kubernetes -service with nodeport 
+
+apiVersion:: v1
+kind: service
+metadata: 
+  name: younus-service
+spec:
+  type: Nodeport
+  selector: 
+   app: younus-app
+  ports:
+   - protocol: TCP
+     port: 80
+     nodePort: 30007
+
+* JenkinsFile - Docker build and push
+
+ pipeline { 
+   agents any
+     stages { 
+       stage('Build Docker Image') {
+          steps { 
+            script { 
+               docker.build('younus-app')
+              }
+            }
+          }
+        stage('Push Docker Image'){
+           steps { 
+             script { 
+               docker.withRegistry('httpd://docker.io', 'docker-credentials'){
+                  docker.images('pathnex-app').push('latest')
+                 }
+               }
+             }
+           }
+         }
+        }
+
+* GitLab CI/CD - Build & Push docker images
+
+ stages: 
+   - build
+   - push
+   
+ build: 
+   stage: build
+    script: 
+      - docker build -t younus-app .
+
+ push: 
+   stage: push 
+     script:
+       - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+       - docker push younus-app
+
+* docker 
+
+# Alpine Image 
+
+FROM alpine: latest
+WORKDIR /opt/pathnex/alpine-app
+CMD ["echo", "Hello Younus"]
+             
+
+
+    
