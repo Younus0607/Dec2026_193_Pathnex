@@ -1,0 +1,179 @@
+# Day 17 - Multi-Cloud Deployment, Auto healing
+
+## * Ansible - Auto-healing Web servier with systemd
+
+- name: configure auto-healing for web server
+  hosts: all
+  become: yes 
+  tasks: 
+    - name: ensure nginx service is running
+      service: 
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: setup auto-restart for nginx service
+      lineinfile: 
+        path: /etc/systemd/system/nginx.service.d/overdie.conf
+        line: "restart=always"
+        create: yes
+
+    - name; Reload systemd
+      command; systemct; daemon-reload
+
+* Terraform -Multi-Cloud Infrastructure with AWS and Azure
+
+# AWS VPC
+
+resource "aws_vpc" "main" { 
+  cird_block  = "10.0.0.0/16"
+ }
+
+# Azure Vnet 
+
+resource "azurerm_vritual_network" "main" { 
+  name            = "pathnex-vnet"
+  location        = "East-us"
+  addresss_space  = ["10.0.0.0/16"]
+  resource_group_name = azurerm_resource_group.main.name
+  } 
+
+# EC2 instance in aws
+
+resource "aws_instance" "pathnex-ec2" { 
+  ami           = "ami-0abcd234"
+  instance_type = "t2.micro"
+  region        = "us-east-1"
+ } 
+
+# Virtual Machine in Azure 
+
+resource "azurerm_linux_virtual_machine"  "ppathnex_vm" {
+   name              = "pathnex-azure-vm"
+   resouce_group_name = azurerm_resource_group.main.name
+   location          = azurerm_resource_group.main.location
+   size              = "standard_b1s"
+   admin_username    = "azureuser"
+   admin_password    = "P@ssword1234!"
+ } 
+
+* Kubernetes - self healing with liveness and readiness probes 
+
+apiVersion: apps/v1
+kind: deployment
+metadata: 
+  name: pathnex-web-app
+spec: 
+  replicas: 3
+  selector:
+    matchlabels:
+      app: pathnex-web-app
+   template: 
+     metadata: 
+       labels: 
+         app: pathnex-web-app
+     spec: 
+       containers: 
+         - name: nginx 
+         - image: nginx
+           ports:
+             - containePort: 80
+           livenessProbe:
+             httpGet:
+               path: /healthz
+               port: 80
+              intialDealySeconds: 5 
+              periodSeconds: 10
+           readinessProbe:
+             httpGet: 
+              path: /healthz
+              port: 80
+             initialDelaySeconds: 5 
+             periodSeconds: 10
+
+* Jenkins file - Rollling deployment with kubernetes
+
+
+pipeline { 
+  agents any 
+   environments { 
+       IMAGE_NAME   = 'pathnex-web-app'
+    } 
+    stage { 
+      stage('build') { 
+        steps { 
+           echo 'Building Docker image...'
+           docker.build("${env.IMAGE_NAME"}")
+         }
+       }
+
+       stage('Test') { 
+         steps { 
+           echo 'Running tests...'
+        }
+      }
+
+        stage('Deploy to kubernetes') {
+          steps { 
+             script { 
+                sh 'kubectl apply -f kuberenetes/deployment.yaml'
+                sh 'kubectl rollout status deployment/pathnex-web-app'
+             }
+          }
+        }
+     }
+  }
+  
+* Gitlab CI/CD - Multi-cloud Deployment 
+
+stages: 
+  - Build
+  - Push
+  - Deploy
+
+Build: 
+  stage: build
+  script: 
+    - docker build -t pathnex-web-app .
+
+Push: 
+  stage: push
+  script: 
+    - docker login -u "$CI_REGIDtRY_USER" -p "$CI_REGISTRY_PASSWORD"
+    - docker push pathnex-web-app
+
+deploy_aws:
+   stage: deploy
+   script: 
+     - kubectl --context=aws-cluster apply -f kubernetes/deplooyment.yaml
+    
+deploy_azure: 
+   stage: deloy
+   script: 
+     - kubectl --context=azure-cluster apply -f kubernetes/deployment.yaml
+
+
+* docker 
+# MYSQL container (Note here "\" neabs to be contine - it can bw ewritten in a single line")
+
+docker run d \
+--name pathnex-mysql \
+-e MYSQL_ROOT_PASSWORD=root \
+mysql: 8
+
+# Real path 
+/var/lib/mysql
+
+
+
+
+
+
+
+
+
+
+
+
+
+
