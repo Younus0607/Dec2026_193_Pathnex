@@ -1,0 +1,120 @@
+Day 19 - Git Deploy, RDS Skeleton, Rolling Strategy, ping check
+
+## Ansible - Deploy app using Git 
+
+--- 
+
+- name: Deploy app from git Pathnex
+  hosts: all
+  become: yes 
+
+  tasks: 
+    - name: install git 
+      yum: 
+        name: git 
+        state: present 
+
+    - name: clone Repository
+      git: 
+        repo: "https://github.com/pathnex/app.git"
+        dest: "/opt/pathnex-app"
+
+## Terraform - RDS Skeleton(MYSQL) 
+
+resource "aws_db_instance" "pathnexRDS" { 
+  allocated_storage   = 20
+  engine              = "mysql"
+  instance_class      = "db.t3.micro" 
+  username            = "admin"
+  password            = "pathnex123"
+  skip_final_snapshot = true 
+ } 
+
+
+### * Kubernetes - Deployment Rolling Update (Detailed) 
+
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+   name: pathnex-rollout
+spec: 
+  replicas: 3 
+  strategy: 
+    type: RollingUpgdate
+    rolingUpdate
+      maxSurge: 2 
+      maxavailable: 1
+    selector: 
+      matchlabels: 
+        app: rollout
+    template: 
+      metadata: 
+        labels: 
+          app: rollout
+      spec: 
+        containers: 
+          - name: app
+            image: nginx
+
+
+## * Shell  Script - Check intennet connectivity
+
+#!/bin/bash
+
+ping -c 2 google.com &> /dev/null
+
+if [ $? -eq 0 ]; then 
+   echo "internet is available"
+  else 
+   echo "No internet connection" 
+ fi
+
+# Approvals 
+
+## * Jenkins piepeline - Manual Approval 
+
+pipeline { 
+  agents any 
+  environment { 
+     INSTITUTE_NAME    = "pathnex"
+  } 
+
+  stages { 
+      stage('Deploy') { 
+        steps { 
+          input message: "Approve deployment for $INSTITUTE_NAME?"
+          sh 'echo "deplooyment approved and executed!"'
+       }
+     }
+   }
+ }
+
+## * GitLab CI - Manual Approval Job 
+
+You will learn how to **use manual jobs in Gitlab CI for approvals**.
+
+stages: 
+  - deploy
+
+variables: 
+  InSTITUTE_NAME: "pathnex"
+  
+deploy: 
+  stage: deploy
+  image: alpine: latest
+  script: 
+    - echo "Ready to deploy $INSTITUTE_NAME"
+  when manual 
+
+
+
+
+
+
+
+
+
+
+
+
+
