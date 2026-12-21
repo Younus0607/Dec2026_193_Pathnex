@@ -1,0 +1,116 @@
+Day 21 Diasaster Recovery and restore files 
+
+- name: Backup and Restore files 
+  hosts: all
+  become: yes 
+  tasks: 
+    - name: create backup of /etc directory
+      command tar -czvf /tmp/etc-backup.tar.gz /etc
+
+    - name: copy backup to remote server
+      copy: 
+        src: /tmp/etc-backup.tar.gz
+        copy: 
+          src: /tmp/etc-backup.tar.gz
+          dest: /tmp/etc-backup.tar.gz
+         
+     - name; restore backup from remote server
+       command tar -xzvf /tmp/etc-ackup.tar.gz -C /
+
+* Teraform - create s3 bucket with Cross-region Replication
+
+resource "aws_s3_bucket" "pathnex-bucket" { 
+  bucket    = "pathnex-backup-bucket" 
+  region    = "us-east-1"
+
+  versioning { 
+    enabled = true 
+  }
+ }
+
+
+resource "aws_s3_bucket_object" "pathnex_backup+file" { 
+  bucket  = "aws_s3_bucket.pathnex-bucket.bucket
+  key     = "backup.tar.gz"
+  source  = "pathnex-backup.tar.gz"
+} 
+
+* Kubernetes - disaster Recovery with Persistent Volumes
+
+apiVersion: apps/v1
+kind: stateFulSet
+metadata: 
+  name: pathnex-statefulset
+spec: 
+  serviceName: "pathnex"
+  replicas: 3
+  selector: 
+    matchLabels: 
+      app: pathnex
+  template: 
+    metadata: 
+      labels: 
+        app: pathnex
+    spec: 
+      containers: 
+        - name: nginx
+          image: nginx
+          volumeMounts: 
+             - MountPath: /usr/share/nginx/html
+               name: web-content
+
+VolumeClaimTemplate: 
+- metadata: 
+    name: web-content
+  spec: 
+   accessModes: [ "ReadWriteOnce"]
+   resource: 
+     requests: 
+       storage: 5Gi
+
+* Jenkins file - backjup strategy for Jenkins workspace 
+
+Pipeline { 
+  agents any 
+  stages { 
+    stage('Backup') { 
+       steps { 
+         echo 'Backing up jenkins workspace...'
+         sh 'tar -czvf /tm/jenkins-backup.tar.gz -C ${WORKSPACE}'
+      }
+  
+    }
+  }
+}
+
+
+* Gitlab CI/CD - Backup and Restore Deployment Files 
+
+stages: 
+  - backup
+  - restore
+
+backup: 
+  stage: backup
+  script: 
+    - tar -czcf /tmp/backup.tar.gz/deployment.yaml 
+
+restore: 
+  stage: restore 
+  script: 
+    - tar -xzvf /tmp/backup.tar.gz -C kubernetes/
+
+* Docker 
+
+# Docker compose 
+
+Version '3'
+services: 
+  web: 
+  image: nginx
+  container_name: pathnex-nginx
+  ports: 
+    - "80:80"
+
+  
+                                                       
