@@ -1,0 +1,123 @@
+Day 20 - Security, Hardening, and compliance
+
+* Ansible -configure firewall with iptables
+
+- name: configure firewall with iptables
+  hosts: all
+  become: yes
+  tasks: 
+    - name: Set Default policies to drop all traffic
+      command: iptables -P INPUT DROP
+  
+    - name: ALlow SSH and HTtp traffic
+      command: iptables -A InpuT -p tcp --dpoet 22 -j Accept
+      command: iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+    
+    - name: save iptables configuration
+      command: service iptables save
+
+* Terraform = configurtion sefcrity Group for EC2
+
+resource "aws_security_group" "pathnex-Sg" { 
+  name_prefix  = "pathnex-sg"
+  description  = "allow SSH and HTTP"
+
+  ingress { 
+    from_port    = 22
+    to_port      = 22
+    protocol     = "tcp"
+    cidr_block   = ["0.0.0.0/0"]
+   }
+
+   ingress { 
+     from_port    =   80
+     to_port      =   80
+     protocol     = "tcp"
+     cidr_block   = ["0.0.0.0/0"]
+  } 
+ }
+
+* Kubernetes - RBAC configuration for ACCess control 
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: 
+   name: pathne-cluster-admin
+subjects:
+  - kind: user
+    name: pathnex-user
+    apiGroup: rbac.authorization.k8s.io
+roleRef: 
+  kind: ClusterRole
+  name:: cluster-admin
+  apiGroup: rbac.authorization.k8s.io
+
+* Jenkinsfile - secure credentails Management
+
+pipeline { 
+  agents any 
+   environment { 
+      REGISTRY_PASSWORD = credentails('docker-register-password') 
+   } 
+   stages { 
+     stage('Build') { 
+       steps { 
+         echo 'Building docker image...'
+         docker.build('pathnex-web-app')
+      } 
+    } 
+      stage('Push') [ 
+        steps { 
+          script { 
+            docker.withRegistry('https://docker.io', 'docker-credentails') { 
+              docker.image('pathnex-web-app').push('latest')
+            }
+          }
+        }
+      }
+    }
+  }
+
+* Gitab CI/CD - securie deployment with secrets Managment 
+
+
+* stages 
+   - Build
+   - push
+   - deploy 
+
+
+build: 
+  stage: builld
+  script: 
+    - docker build -t pathnex-web-app .
+
+Push: 
+  stage: push
+  script: 
+   - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
+
+Deploy: 
+  stage: deploy
+  script: 
+    - kubectl apply -f kubernetes/deployment.yaml
+    - kubectl get pods --watch
+
+
+* Docker networking 
+
+docker network create pathnex network
+
+docker run -dit --name c1 ---network pathnex-network ubuntu
+docker run -dit --name c2 --network pathnex-network ubuntu
+
+                 
+ 
+  
+
+
+
+
+
+
+
