@@ -1,0 +1,127 @@
+3 day 23 - serverless Architecture and Micro services 
+
+* Ansible - deploy lambda functions using AWS CLI
+
+- name: Deploy AWS Lambda Function
+  hosts: localhost
+  tasks: 
+    - name: create Lambda function
+      command: aws lambda create-function --function-name pathnex lambda --runtime python3.8 --role arn:aws:iam:12345612:role/lambda-execution-role --handler lambda-functoin.lambda_handler --zip-file fileb://lambda.zip
+
+* Terraform - serverless API Gateway with lambda integration
+
+resource "aws_api_gateway_rest_api" "pathnex_api" { 
+  name           = "pathnex-api"
+  description    = "pathnex API"
+ }
+
+ resource "aws_lambda_function" "pathnex_lambda" { 
+    function_name       = "pathnex-lambda"
+    runtime             = "python3.8"
+    role                = "aws_iam_role.lambda_exec_role.arn
+    handler             = "lambda_function.lambda_handler"
+    filename            = "lambda.zip"
+ }
+
+
+ resource "aws_api_gateway_integration" "lambda_integration" {  
+   rest_api_id  = aws_api_gateway_rest_api.pathnex_api.id
+   resource_id  = aws_api_gateway_resource.pathnex_resource.id
+   http_method  = aws_api_gateway_method.pathnex_method.http_method
+   integration_http_method  = "post"
+   type   = "aws_proxy"
+   url  = aws_lambda_function.pathnex_lambda.invoke_arn. 
+}
+
+* Kubernetes - deploy Microservices using Helm 
+
+helm install pathnex-microserverice using hjelm 
+
+* jenkins -deploy serverless application with lambda
+
+
+pipeline { 
+  agents any 
+    stages { 
+      stage('Build') { 
+        steps { 
+          echo 'building lambda function...'
+          sh 'zip -r lambda.zip lambda/'
+       }
+     }
+ 
+     stage('deploy to aws lambda') { 
+         steps { 
+               script { 
+                sh 'aws lambda update-fucntion-code --function-name pathnex-lambda --zip-file --zip-file fileb://lambda.zip
+               }
+        
+             }
+  
+          }
+
+      }   
+   }
+
+
+* Gitlab CI/CD - Deploy lambda Function 
+
+
+stages: 
+  - build 
+  - deploy
+
+build: 
+  stage: build
+  script: 
+    - zip: -r lambda.zip lambda/
+
+deploy:
+  stage: deploy
+  script: 
+    - aws lambda update- functionn-code --function0name pathnex-lambda --zip file fileb: //lambda.zip 
+
+
+* Docker 
+
+# Multi-Stage Docker build 
+
+# Stage 1 - Build Stage
+
+FROM maven: 3.9-eclipse-temurin-17 AS builder
+WORKDIR /opt/pathnex/java-build
+COPY . /opt/pathnex/java-build
+RUN mvn clean package
+
+
+# Stage 2 
+
+FROM tomcat:9
+WORKDIR /usr/local/tomcat/webapps
+COPY --from=builder /opt/pathnex/java.build/target/".war /usr/local/tomcat/webapps/
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
+
+# REAL path 
+
+/opt/pathnex/java-build
+/usr/local/tomcat/webapps
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
