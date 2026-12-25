@@ -1,0 +1,189 @@
+# Day 25 -Continious Monitoring and Alert 
+
+## ANsible - SetUp, Prometheus Node Expoerter for Monitoring
+
+
+- name: SetUp Prometheus Node Exporter
+  hosts: all
+  become: yes
+  tasks: 
+    - name: Install Prometheus Node Exporter
+      yum: 
+        name: Prometheus-node-exporter
+        state: Present 
+
+    - name: start Prometheus Node Exporter Service
+      service: 
+        name: Prometheus-node-exporter
+        state: started
+        enabled: yes
+
+
+* Terraform-Create CloudWatch Alarms 
+
+resource "aws_cloudwatch_metric_alarm" "pathnex_cpu_alarm" { 
+  alarm_name               = "pathnex-cpu-utilization-high"
+  evauluation_operator     = "greaterThanThreshold"
+  evaluation_period        = "1"
+  metric_name              = "CPUUtilization" 
+  namespace                = "AWS/EC2"
+  period                   = "60"
+  statistic                = "Average"
+  threshold                = "80"
+
+  dimensions = {
+    InstanceID   = aws_instance.pathnex_ec2.id
+  }
+
+  alarm_action = [aws_sns_topic.pathnex_alerts.arn]
+} 
+
+
+ resource "aws_sns_topic" "pathnex_alerts" {
+    name      = "pathnex-alerts"
+ }  
+
+* Kubernetes - set up Prometheus and Grafana
+
+apiVersion: apps/v1
+kind:: deployment
+metadata: 
+  name: Prometheus
+spec: 
+  replicas: 1
+    selector: 
+      matchlabels: 
+        app: prometheus
+     template: 
+       metadata: 
+         labels: 
+           app: Prometheus
+       spec: 
+          containers: 
+            - name: Prometheus
+              image: prom/Prometheus:latest
+              ports: 
+                - containerPort: 9090
+
+-----
+
+apiVersion:  v1
+kind: Deployment
+metadata: 
+  name: Grafana
+spec: 
+  replicas: 1
+  selector: 
+    matchlabels: 
+      app: Grafana
+  template: 
+    metadata: 
+      labels: 
+         app: Grafana
+    spec: 
+      containers: 
+        - name: Grafana
+          image: grafana/grafana:latest
+          ports: 
+            - containers: 3000
+
+* Jenkinsfile - continous Montiroing and ALters in CI Piipeline 
+
+pipeline { 
+  agents any 
+  stages { 
+     stage('Monitor') { 
+       steps {
+           script {   
+               echo 'Triggering cloudwatch alarms if cpu exeeds 80%'
+               sh 'aws cloudwatch put-metric-data --namespace "aws/Ec2" --metric-name "CPUUtilization" -- value 90'
+
+        } 
+     }
+  }
+
+   steage('Test') { 
+     steps { 
+       echo 'Running test...'
+     }
+
+   } 
+  }
+} 
+
+
+
+
+* Gitlab CI/CD - Monitoring and Alerting in Ci/Cd pipeline
+
+stages: 
+  - montor
+  - test
+
+monitor: 
+  stag: monitor
+  script: 
+    - aws cloudwatch put-metric-data --namespace "AWS/EC2" --metric-name "CPUUtilization" --value 90 
+
+test: 
+  stage: test
+  script: 
+    - echo "running tests..."
+
+* docker 
+
+
+# .dockerignore file
+
+node_modules
+.git
+temp
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
