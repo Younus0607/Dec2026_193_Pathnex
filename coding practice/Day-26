@@ -1,0 +1,134 @@
+Day 26 - Secuirty Best Practice 
+
+* ansible - Implementing SSH key-based Authentication
+
+- name: Implementing SSH key Authentication
+  hosts: all
+  become: yes
+  tasks: 
+     - name: Generate SSH key pair
+       command: SSH-keygen -t rsa -b 2048 -f /home/usr/.ssh/id_rsa -N ""
+     - name: added ssh publick key to authorized key
+       authorized_key
+         user: user
+         state: present
+         key: "{{ lookup('file', "/.ssh/id_rsa.pub') }}"
+
+
+* Terraform enabling VPC flow logs for security
+
+resource "aws_vpc_flow_log" "pathnex_flow_log" { 
+  log_group_name     = "pathnex-flow-logs"
+  vpc_id             = aws_vpc.pathnex_vpc.id
+  traffic_type       = "ALL"
+  log_destination_type = "cloud-watch-logs'
+}
+
+
+resource "aws_cloudwatch_log_group" "pathnex_flow_logs_group" { 
+  name  = "pathnex-flow-logs"
+}
+
+
+* Kubernetes - Network policies for security
+
+apiVersion: networking.k8s.io/v1
+kind: networkPolicy
+metadata: 
+  name: pathnex-web-policy
+spec: 
+  podSelector:
+    matchlabels: 
+      app: pathnex-web-app
+  policyTypes: 
+    - Ingress
+    - Egress
+
+  Ingress: 
+    - from: 
+        - podSelector: 
+            matchlabels: 
+              app: pathnex-api
+  egress; 
+    - to: 
+        
+        - podselector: 
+             matchlabels: 
+               appL pathnex-database
+
+
+* Jenkinsfile - secure the pipeline with secrets
+
+
+Pipeline { 
+  agents any 
+  environment {
+       AWS_ACCESS_KEY_ID = credentails('aws-access-key')
+       AWS_SECRET_ACCESS_KEY = credentails('aws-secret-key')
+
+       }
+       stages { 
+         stage('Build') { 
+            steps { 
+              echo 'Building Docker image...'
+              docker.build('pathnex-web-app')
+             } 
+           }
+        stage('Deploy') {
+          steps {
+            echo 'Deploying to AWS EC2...'
+            sh 'aws ec2-instances --image-id ami-0abswsd123 --count 1 --instance-type t2.micro
+
+           }               
+         
+        }  
+  
+      }
+   } 
+
+* Gitlab CI/CD - Use Gitlab secret for Secure deployment
+
+
+stages: 
+  - build
+  - deploy
+
+build: 
+  stage: build
+  script: 
+     - docker build -t pathnex-web-app .
+
+deploy: 
+  stage: deploy
+  script: 
+    - echo "Deploying with secure credentails"
+    - aws ec2 run-instance --image-id ami-oabs1234 --count 1 --instance-type t2.micro --acess-key $AWS_ACCESS_KEY --secret-key $AWS_SECRET_KEY 
+
+* Docker 
+
+# Docker logs and Inspect 
+
+docker logs pathnex-nginx
+docker inspect pathnex-nginx
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
