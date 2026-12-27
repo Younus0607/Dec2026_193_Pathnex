@@ -1,0 +1,117 @@
+# Day 24 - Advances Terraform Moudles and CI/CD pipelines Scalling
+
+## Ansible - Deploy Docker container with Kubernetes using Helm 
+
+`````` yamml 
+
+Dec- 24 Day-24 
+
+- name: Deploy Docker container with Helm
+  hosts: localhost
+  tasks: 
+    - name: install Helm
+      command: curl https://raw.githubusercontenct.com/helm/helm/master/scripts/get-helm-3 | bash
+
+    - name: deploy microservices with Helm 
+      command: helm install pathnex-app ./microservice-chart
+
+* Terraform- Multi-Module infrastructure with Outputs 
+
+module "pathnex_vpc" { 
+  source = "/.vpc" 
+ }
+
+module "pathnex_instance" {  
+  source  = "./instance"
+  vpc_id = module.pathnex_vpc.vpc_id
+}
+
+output "instance_id" { 
+ value = module.pathnex_instance.instance.id
+} 
+
+* Kubernetes - helm- based Auto-Scalling deployment 
+
+apiVersion: apps/v1
+kind: deployment
+metadata: 
+  name: pathnex-web-app
+spec: 
+  replicas: 3 
+  selector: 
+    matchlabels: 
+      app: pathnex-web-app
+   template: 
+     metadata: 
+       labels: 
+          app: pathnex-web-app
+     spec: 
+       containers: 
+         - name: nginx
+           image: nginx
+           port: 
+             - containerPort: 80 
+
+-----
+
+apiVersion: autoscalling/v2
+kind: HorizontalPodAutoscaller
+metadata: 
+  name: pathnex-web-app-hpa
+spec: 
+  scalTargetRef: 
+    apiVersion: apps/v1
+    kind: Deployment
+    name: pathnex-web-app
+  minReplicas: 2 
+  maxReplicas: 10
+   trargetCPUUTilizationPercentage: 80 
+
+* Jenkins - Scalling CI/CD Pipeline 
+
+Pipeline { 
+ agents any 
+   stages { 
+     stage('Scale Up') { 
+        steps { 
+          echo 'Scalling up Jenkins pipeline agents for heavy workloads'
+          // simulating scalling logic
+      }
+   } 
+   stage('Build') { 
+       steps {  
+          echo 'Building Project...'
+       }   
+    }
+    stage('Deploy') { 
+         steps {
+            echo 'deploying Project...'
+            } 
+         }
+     }
+   }
+
+* Docker 
+
+# Health check
+
+FROM nginx
+HEALTHCHECK CMD curl --fail http://localhost | | exit 1 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
