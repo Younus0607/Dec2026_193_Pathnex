@@ -1,0 +1,54 @@
+3 day-26 - Advance Networking with VPC and Peering 
+
+Ansible set up VPC peering between AWS account
+
+-- name: SetUp Peering between Accounts
+   hosts: 
+   tasks: 
+    - name: create VPC perring connection
+      command: aws ec2 create-vpc-peering-connectio --vpc-id vc-12345689 --peer-vpc-id 87654321
+
+* Terraform - VPC peering connetion
+
+
+resource "aws_vpc_peering_connection" "pathnex_peering" { 
+  vpc_id       = aws_vpc_pathenx_vpc.id
+  peer_vpc_id  = aws_vpc.peer.vpc.id
+}
+
+resource "aws_route" "pathnex_route" { 
+  route_table_id        = aws_route_table.pathnex_rt.id
+  destination_cidr_block = "10.0.0.0/16"
+  vpc_peering_connection_id  = aws_/vpc_peering_connection.pathnex_peering.id
+
+ }
+
+
+* Kuberentes - multi-cluster vpc peering and network policy
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: 
+  name: pathnex-vpc-policy
+spec: 
+  podselector: 
+    matchlabels: 
+      app: pathnex-app
+  ingress: 
+    - from: 
+      
+        - podselector: 
+            matchlabels: 
+              app: pathnex-db
+
+* docker 
+
+# Docker save, load & backup 
+
+docker save -o pathnex-nginx.tar pathnex-nginx
+
+docker load -i pathnex.nginx.tar
+
+# bash
+
+docker run --rm -v pathnex-volume/data -v $(pwd):/backup ubuntu tar czf /backup pathnex-back.tar.gz /data
